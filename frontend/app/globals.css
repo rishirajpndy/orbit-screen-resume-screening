@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #ffffff;
+  --ink-nav: rgba(255, 255, 255, 0.91);
+  --ink-sub: rgba(255, 255, 255, 0.52);
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-line: rgba(255, 255, 255, 0.14);
+}
+
+html,
+body {
+  background: #000000;
+  color: var(--ink);
+  font-feature-settings: "kern" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.orbit-glass {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.orbit-btn-solid {
+  @apply inline-flex items-center justify-center rounded-[10px] bg-white px-4 py-2 text-[13px] font-medium text-black transition hover:bg-[#e9e9ea] disabled:opacity-50;
+}
+
+.orbit-btn-ghost {
+  @apply inline-flex items-center justify-center rounded-[10px] border border-white/25 bg-transparent px-4 py-2 text-[13px] font-medium text-white transition hover:bg-white/10 hover:border-white/50 disabled:opacity-50;
+}
+
+.orbit-input {
+  @apply w-full rounded-[10px] border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 outline-none transition focus:border-white/45 focus:bg-white/[0.07];
+}
+
+.orbit-select {
+  @apply rounded-[10px] border border-white/15 bg-black px-3 py-2 text-xs text-white outline-none transition focus:border-white/45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes orbit-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .animate-orbit-rise {
+    animation: orbit-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
