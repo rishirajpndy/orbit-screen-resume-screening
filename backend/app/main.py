@@ -10,7 +10,7 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging, get_logger
 from app.core.security import hash_password
-from app.db.session import AsyncSessionLocal
+from app.db.session import AsyncSessionLocal, async_engine
 from app.models.user import User, UserRole
 
 settings = get_settings()
@@ -42,8 +42,11 @@ async def seed_initial_admin() -> None:
 async def lifespan(_app: FastAPI):
     logger.info("app_starting", env=settings.APP_ENV, llm_provider=settings.LLM_PROVIDER)
     await seed_initial_admin()
-    yield
-    logger.info("app_stopping")
+    try:
+        yield
+    finally:
+        await async_engine.dispose()
+        logger.info("app_stopping")
 
 
 app = FastAPI(
@@ -54,16 +57,6 @@ app = FastAPI(
     redoc_url="/redoc",
     lifespan=lifespan,
 )
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-    expose_headers=["X-Request-ID"],
-)
-
 
 @app.middleware("http")
 async def request_id_middleware(request: Request, call_next):
@@ -92,3 +85,14 @@ async def health_check() -> dict[str, str]:
 
 
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+# Keep CORS outside FastAPI's error middleware so even unhandled 500 responses
+# include the origin headers required by browser clients.
+app = CORSMiddleware(
+    app=app,
+    allow_origins=settings.cors_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-Request-ID"],
+)
